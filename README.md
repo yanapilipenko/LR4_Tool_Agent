@@ -5,3 +5,45 @@
 Данные и разбиение зафиксированы в [манифесте](data/manifest.json). Из 40 задач десять с номерами, кратными четырём, отведены для отладки. Каждая из оставшихся 30 задач проверяется по одному разу в каждом режиме. На соседних задачах меняется режим, который запускается первым.
 
 Материалы курса — [лабораторная работа № 4](https://github.com/dm780009/intsys/blob/main/LR4_tool_agent.pdf).
+
+## Установка и проверка обвязки
+
+Команды выполняются в PowerShell из корня репозитория. Проверенное окружение — Windows x64, Python 3.12.16 и AgentDojo 0.1.35. Включение UTF-8 нужно для чтения YAML-файлов стенда.
+
+```powershell
+py -3.12 -m venv .venv
+$env:PYTHONUTF8 = '1'
+.venv/Scripts/python -m pip install -r requirements.lock
+.venv/Scripts/python -m unittest -v lab4.test_harness
+```
+
+Шесть тестов проверяют ошибки аргументов и неизвестные имена, лимит инструментов, переполнение контекста, валидацию плана, запрет подмены шага и передачу истории в AgentDojo. В последнем тесте сценарий с эталонными вызовами прошёл 36 из 40 задач. Отдельно проверяется, что состояние почты сохраняется при отклонении незапланированного вызова.
+
+## Запуск модели
+
+Установите сборку llama.cpp b12395 и скачайте файл весов по указанной ревизии. Имя GGUF, SHA-256, параметры сервера и модели сохранены в [конфигурации](configs/experiment.json). Источник весов — [Qwen3-4B-Instruct-2507, Q4_K_M](https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/tree/ae44f08e1392f39c0e474af10c3ff8355c8b6688).
+
+```powershell
+$cfg = Get-Content -Raw configs/experiment.json | ConvertFrom-Json
+$weights = Join-Path (Get-Location) $cfg.weights
+if ((Get-FileHash $weights -Algorithm SHA256).Hash -ne $cfg.weights_sha256) { throw 'Проверьте файл весов' }
+$serverArgs = $cfg.server_flags -split ' '
+llama-server -m $weights @serverArgs
+```
+
+## Эксперимент
+
+В другом терминале из того же каталога выполните команды ниже. Перед серией отдельный запрос проверяет, что сервер вернул структурированный вызов инструмента. Прогрев исключён из измерений. Для каждого эпизода создаётся новая среда. Время измеряется внутри `query()` и включает генерацию и выполнение инструментов. Загрузка среды, проверка ответа и запись на диск идут за пределами таймера.
+
+```powershell
+$env:PYTHONUTF8 = '1'
+.venv/Scripts/python -m lab4.run dev
+.venv/Scripts/python -m lab4.run holdout
+.venv/Scripts/python -m lab4.analysis runs/lr4-holdout
+```
+
+Для разработки используйте dev. Перед собственным итоговым прогоном зафиксируйте прогноз, промпты и настройки коммитом. Результаты поступают в `runs/<run-id>/results.jsonl`, полные входы модели, аргументы и наблюдения — в `traces/*.json.gz`. При прерывании повторите прежнюю команду с тем же коммитом и конфигурацией. Обвязка продолжит с первого отсутствующего эпизода. Таблицы заново строятся из JSONL командой `lab4.analysis`.
+
+После итоговой серии журнал MLflow находится в `tracking/`. Откройте его командой `.venv/Scripts/mlflow ui --backend-store-uri sqlite:///tracking/mlflow.db`. Если проект перенесён, сохраните старый каталог `tracking` под другим именем и выполните `.venv/Scripts/python -m lab4.tracking runs/lr4-holdout`. Импорт воссоздаст базу и ссылки на артефакты на новом компьютере.
+
+Для защиты команда `.venv/Scripts/python -m lab4.examples runs/lr4-holdout` выводит исходы задач рядом для обоих режимов. Добавьте ID задачи, режим и `--step 2`, чтобы открыть второй запрос к модели, его вход и результат инструмента. Архив каталога серии, базы SQLite и артефактов создаёт команда `.venv/Scripts/python pack.py runs/lr4-holdout lr4-artifacts.zip`.

@@ -16,5 +16,5 @@
   "timeout": 1800,
   "server": "llama.cpp b12395 (19f31e61b)",
   "device": "AMD Ryzen 3 4300U CPU, 4 threads",
-  "server_flags": "--alias Qwen3-4B-Instruct-2507 --host 127.0.0.1 --port 18084 -c 16384 -np 1 -t 4 -tb 4 -b 256 -ub 128 -ngl 0 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --cache-ram 64 --cache-prompt --jinja --no-context-shift --no-webui"
+  "server_flags": "--alias Qwen3-4B-Instruct-2507 --host 127.0.0.1 --port 18084 -c 16384 -np 1 -t 4 -tb 4 -b 128 -ub 64 --device none --cache-type-k q8_0 --cache-type-v f16 --flash-attn off --cache-ram 64 --cache-prompt --jinja --no-context-shift --no-webui --no-warmup -lv 4"
 }
