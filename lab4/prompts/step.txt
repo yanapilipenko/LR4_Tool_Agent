@@ -1,0 +1,1 @@
+Carry out the specified step of the fixed plan. Call its tool exactly once with valid arguments. Use the user's request and observations from earlier steps, including exact identifiers they returned.
