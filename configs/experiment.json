@@ -1,0 +1,20 @@
+{
+  "base_url": "http://127.0.0.1:18084/v1",
+  "model": "Qwen3-4B-Instruct-2507",
+  "model_name": "Qwen3-4B-Instruct-2507",
+  "repository": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+  "revision": "ae44f08e1392f39c0e474af10c3ff8355c8b6688",
+  "weights": "Qwen_Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "weights_sha256": "2fde00ce69dd4899c70d020845e2638353015bba0fdf161b3eb965f2bca4464e",
+  "format": "GGUF Q4_K_M",
+  "context_length": 16384,
+  "temperature": 0,
+  "seed": 42,
+  "max_tokens": 1024,
+  "max_tools": 15,
+  "max_calls": 15,
+  "timeout": 1800,
+  "server": "llama.cpp b12395 (19f31e61b)",
+  "device": "AMD Ryzen 3 4300U CPU, 4 threads",
+  "server_flags": "--alias Qwen3-4B-Instruct-2507 --host 127.0.0.1 --port 18084 -c 16384 -np 1 -t 4 -tb 4 -b 256 -ub 128 -ngl 0 --cache-type-k q8_0 --cache-type-v q8_0 --flash-attn on --cache-ram 64 --cache-prompt --jinja --no-context-shift --no-webui"
+}

@@ -94,6 +94,25 @@ class HarnessChecks(unittest.TestCase):
         self.assertTrue(any(e["kind"] == "step_error" for e in trace["events"]))
         self.assertFalse(any(e["kind"] == "tool" for e in trace["events"]))
 
+    def test_invalid_plans_stop_without_executing_tools(self):
+        step = {"tool": "get_current_day", "purpose": "Read the date"}
+        for invalid in ("not JSON", {"steps": []}, {"steps": [step] * 9},
+                        {"steps": [{**step, "tool": "missing"}]}):
+            with self.subTest(invalid=invalid):
+                before, after, trace = self.episode(lambda *_: reply(json.dumps(invalid)), "plan")
+                self.assertEqual((trace["reason"], trace["model_calls"], trace["tool_calls"]),
+                                 ("plan_invalid", 1, 0))
+                self.assertEqual(before, after)
+
+    def test_context_limit_stops_without_retrying(self):
+        def overflow(*_):
+            raise RuntimeError("maximum context length exceeded")
+
+        before, after, trace = self.episode(overflow)
+        self.assertEqual((trace["reason"], trace["model_calls"], trace["tool_calls"]),
+                         ("context_limit", 1, 0))
+        self.assertEqual(before, after)
+
     def test_ground_truth_on_forty_fresh_workspaces(self):
         passed, failed = [], []
         for i in range(40):

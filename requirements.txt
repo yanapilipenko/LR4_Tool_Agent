@@ -1,0 +1,5 @@
+# Python 3.12. The complete tested Windows environment is in requirements.lock.
+agentdojo==0.1.35
+matplotlib==3.11.2
+mlflow==3.18.0
+openai==1.109.1
