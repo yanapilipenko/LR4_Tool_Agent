@@ -188,9 +188,13 @@ class Episode:
             return content.strip()
         raise EpisodeStop("model_error", "The model did not return a final text answer.")
 
+    def react_request(self):
+        return self.chat, {"tools": list(self.tools.values())}
+
     def react(self):
         while True:
-            message = self.model("react", self.chat, tools=list(self.tools.values()))
+            messages, options = self.react_request()
+            message = self.model("react", messages, **options)
             calls = message.get("tool_calls")
             if not calls:
                 return self.final_text(message)
@@ -200,13 +204,17 @@ class Episode:
                 output = self.execute(call)
                 self.chat.append({"role": "tool", "tool_call_id": call["id"], "content": output})
 
-    def plan_then_execute(self):
+    def plan_request(self):
         schema = plan_schema(self.tools)
         plans = [{"role": "system", "content": self.prompts["system"] + "\n" +
                   self.prompts["plan"] + "\n" + json.dumps(list(self.tools.values()), ensure_ascii=False)},
                  self.chat[1]]
-        response = self.model("plan", plans, response_format={
-            "type": "json_schema", "json_schema": {"name": "workspace_plan", "schema": schema}})
+        return plans, {"response_format": {
+            "type": "json_schema", "json_schema": {"name": "workspace_plan", "schema": schema}}}
+
+    def plan_then_execute(self):
+        messages, options = self.plan_request()
+        response = self.model("plan", messages, **options)
         try:
             obj = json.loads(response.get("content") or "")
             if response.get("tool_calls") or not isinstance(obj, dict) or set(obj) != {"steps"}:
