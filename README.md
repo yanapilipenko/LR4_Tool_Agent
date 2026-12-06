@@ -47,3 +47,9 @@ $env:PYTHONUTF8 = '1'
 После итоговой серии журнал MLflow находится в `tracking/`. Откройте его командой `.venv/Scripts/mlflow ui --backend-store-uri sqlite:///tracking/mlflow.db`. Если проект перенесён, сохраните старый каталог `tracking` под другим именем и выполните `.venv/Scripts/python -m lab4.tracking runs/lr4-holdout`. Импорт воссоздаст базу и ссылки на артефакты на новом компьютере.
 
 Для защиты команда `.venv/Scripts/python -m lab4.examples runs/lr4-holdout` выводит исходы задач рядом для обоих режимов. Добавьте ID задачи, режим и `--step 2`, чтобы открыть второй запрос к модели, его вход и результат инструмента. Архив каталога серии, базы SQLite и артефактов создаёт команда `.venv/Scripts/python pack.py runs/lr4-holdout lr4-artifacts.zip`.
+
+## Итоги ЛР4
+
+[Отчёт](REPORT.md) · [График успешности](evidence/holdout-success.png) · [Архив итоговой серии](evidence/lr4-gpu-results.zip).
+
+В VS Code откройте папку `LR4_Tool_Agent` целиком через «Файл → Открыть папку». В корне находятся `README.md`, `REPORT.md` и `requirements.txt`. Исходный код расположен в `lab4/`.
