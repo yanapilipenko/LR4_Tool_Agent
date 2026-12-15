@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+runs/
+mlruns/
+*.db*
+*.gguf
