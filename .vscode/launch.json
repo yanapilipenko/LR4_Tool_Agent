@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name":"ЛР6 · Проверки без модели","type":"debugpy","request":"launch","module":"unittest","args":["-v","test_team","lab4.test_harness"]},
+    {"name":"ЛР6 · Эксперимент","type":"debugpy","request":"launch","program":"${workspaceFolder}/experiment.py","args":["${input:series}"],"console":"integratedTerminal"},
+    {"name":"ЛР6 · Таблицы","type":"debugpy","request":"launch","program":"${workspaceFolder}/tables.py"}
+  ],
+  "inputs":[{"id":"series","type":"pickString","description":"Серия","options":["dev","solo","team","full","all"]}]
+}
